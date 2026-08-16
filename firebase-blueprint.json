@@ -1,0 +1,108 @@
+{
+  "entities": {
+    "captureSession": {
+      "title": "Capture Session",
+      "description": "Represents an active physical photo-capturing and QR-mapping session coordinated between multiple devices.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique session ID code."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "finished"],
+          "description": "The active status of the capture workflow session."
+        },
+        "connectedDevices": {
+          "type": "array",
+          "description": "List of connected devices (phones, tablets, webcams) working on this session."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the session was created."
+        }
+      },
+      "required": ["id", "status", "createdAt"]
+    },
+    "captureRecord": {
+      "title": "Capture Record",
+      "description": "A single paired record mapping a detected Product ID to a photorealistic high-res camera shot.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique record auto ID."
+        },
+        "productId": {
+          "type": "string",
+          "description": "The barcode or QR code read from the product label."
+        },
+        "image": {
+          "type": "string",
+          "description": "Base64 encoded representation of the physical photo."
+        },
+        "timestamp": {
+          "type": "number",
+          "description": "Action timestamp."
+        },
+        "sessionId": {
+          "type": "string",
+          "description": "Reference ID of the active Capture Session."
+        }
+      },
+      "required": ["productId", "image", "timestamp", "sessionId"]
+    },
+    "processedItem": {
+      "title": "Processed Item",
+      "description": "Result of a digitized product photograph, storing state and matching details.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "captureId": { "type": "string" },
+        "imageName": { "type": "string" },
+        "originalImageUrl": { "type": "string" },
+        "processedImageUrl": { "type": "string" },
+        "bgStatus": { "type": "string" },
+        "matchStatus": { "type": "string" },
+        "exportStatus": { "type": "string" },
+        "progress": { "type": "number" },
+        "currentStage": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["id", "imageName", "originalImageUrl", "processedImageUrl", "bgStatus", "matchStatus", "exportStatus", "progress", "currentStage", "userEmail"]
+    },
+    "userSession": {
+      "title": "User Session",
+      "description": "Saves operational settings such as custom folder prefixes, auto-mapping, and batches.",
+      "type": "object",
+      "properties": {
+        "activeBatchName": { "type": "string" },
+        "namingConfig": { "type": "object" },
+        "mapping": { "type": "object" },
+        "csvInfo": { "type": ["object", "null"] },
+        "updatedAt": { "type": "number" }
+      }
+    }
+  },
+  "firestore": {
+    "/captureSessions/{sessionId}": {
+      "schema": "captureSession",
+      "description": "Active coordination channels for multi-device product capture workflows."
+    },
+    "/captureSessions/{sessionId}/captures/{captureId}": {
+      "schema": "captureRecord",
+      "description": "Individual product image and QR code pairs stored during a session."
+    },
+    "/processedItems/{docId}": {
+      "schema": "processedItem",
+      "description": "Processed images and metadata indexed for the inventory spreadsheet."
+    },
+    "/userSessions/{cleanEmail}": {
+      "schema": "userSession",
+      "description": "Saved operator preferences, customized mapping configurations, and current batch settings."
+    }
+  }
+}

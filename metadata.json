@@ -1,0 +1,5 @@
+{
+  "name": "Stock Digitizer",
+  "description": "An open-source high-value product inventory digitization system featuring optical QR extraction, transparent background generation, and ERP inventory coupling.",
+  "requestFramePermissions": []
+}

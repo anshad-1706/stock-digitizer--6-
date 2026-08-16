@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Capture Sessions
+    match /captureSessions/{sessionId} {
+      allow read, write: if true;
+    }
+        
+    // 3. Captured Records Subcollection
+    match /captureSessions/{sessionId}/captures/{captureId} {
+      allow read, write: if true;
+    }
+
+    // 4. Processed Items Collection
+    match /processedItems/{docId} {
+      allow read: if request.auth != null && resource.data.userEmail == request.auth.token.email;
+      allow create: if request.auth != null && request.resource.data.userEmail == request.auth.token.email;
+      allow update, delete: if request.auth != null && resource.data.userEmail == request.auth.token.email;
+    }
+
+    match /userSessions/{userId} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}
